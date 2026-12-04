@@ -17,7 +17,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Axi
+      - name: Download and install Axi
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -50,3 +50,53 @@ jobs:
       - name: Build all Axi projects
         shell: pwsh
         run: .\build-tests.ps1
+
+      - name: Collect build outputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ArtifactDirectory = Join-Path $env:RUNNER_TEMP "axi-test-builds"
+          New-Item -ItemType Directory -Path $ArtifactDirectory -Force | Out-Null
+
+          $BuildDirectories = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Directory |
+              Where-Object { Test-Path (Join-Path $_.FullName "build") }
+
+          foreach ($Project in $BuildDirectories) {
+              Copy-Item -Path (Join-Path $Project.FullName "build") -Destination (Join-Path $ArtifactDirectory $Project.Name) -Recurse -Force
+          }
+
+          if (-not (Get-ChildItem -Path $ArtifactDirectory -Recurse -File)) {
+              throw "No build output files were produced."
+          }
+
+          $ArchivePath = Join-Path $env:GITHUB_WORKSPACE "axi-test-builds.zip"
+          Compress-Archive -Path (Join-Path $ArtifactDirectory "*") -DestinationPath $ArchivePath -Force
+
+      - name: Upload build artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: axi-test-builds
+          path: axi-test-builds.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish artifact URL
+        if: always()
+        shell: pwsh
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          $Summary = @(
+              "## Axi test build artifact"
+              ""
+              if ($env:ARTIFACT_URL) {
+                  "Artifact URL: $env:ARTIFACT_URL"
+              }
+              else {
+                  "The artifact was not uploaded. Check the build and upload steps."
+              }
+              ""
+              "Workflow run: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          )
+          $Summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
