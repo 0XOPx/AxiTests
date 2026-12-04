@@ -6,11 +6,11 @@ A collection of complete Axi projects for testing the Axi CLI, interpreter, impo
 
 GitHub Actions automatically downloads and installs the latest Axi Windows x64 release, then builds every project containing an `axi.toml` on pushes, pull requests, and manual workflow runs.
 
-The workflow is located at `.github/workflows/build-tests.yml`.
+The workflow is located at `.github/workflows/build-tests.yml`. It builds every project, uploads the generated `build` directories as the `axi-test-builds` artifact, and publishes the artifact URL in the workflow run summary.
 
 ## Build locally
 
-Install Axi and make sure `axi.bat` is available on your PATH. Then run this from the repository root in PowerShell:
+A local run requires Axi to be available on your PATH. GitHub Actions downloads and installs the latest Windows x64 release automatically. To run the same build locally, use this from the repository root in PowerShell:
 
 ```powershell
 .\build-tests.ps1
