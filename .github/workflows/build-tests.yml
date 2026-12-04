@@ -47,6 +47,9 @@ jobs:
               throw "Axi version check failed."
           }
 
+      - name: Configure MSVC for Axi
+        uses: 0XOPx/AxiGitHubActions@main
+
       - name: Build all Axi projects
         shell: pwsh
         run: .\build-tests.ps1
