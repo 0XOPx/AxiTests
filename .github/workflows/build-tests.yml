@@ -1,0 +1,52 @@
+name: Build Axi Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build test projects
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Axi
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $DownloadUrl = "https://github.com/0XOPx/Axi/releases/latest/download/Axi-Windows-x64.zip"
+          $InstallDirectory = Join-Path $env:RUNNER_TEMP "axi"
+          $ArchivePath = Join-Path $env:RUNNER_TEMP "Axi-Windows-x64.zip"
+
+          Invoke-WebRequest -Uri $DownloadUrl -OutFile $ArchivePath
+          New-Item -ItemType Directory -Path $InstallDirectory -Force | Out-Null
+          Expand-Archive -Path $ArchivePath -DestinationPath $InstallDirectory -Force
+
+          $AxiBatch = Get-ChildItem -Path $InstallDirectory -Filter "axi.bat" -Recurse | Select-Object -First 1
+          $AxiExecutable = Get-ChildItem -Path $InstallDirectory -Filter "Axi-Windows-x64.exe" -Recurse | Select-Object -First 1
+
+          if (-not $AxiBatch -or -not $AxiExecutable) {
+              throw "The Axi release archive must contain axi.bat and Axi-Windows-x64.exe."
+          }
+
+          $AxiDirectory = $AxiBatch.Directory.FullName
+          if ($AxiExecutable.Directory.FullName -ne $AxiDirectory) {
+              throw "axi.bat and Axi-Windows-x64.exe must be in the same directory."
+          }
+
+          Add-Content -Path $env:GITHUB_PATH -Value $AxiDirectory
+          & $AxiExecutable.FullName version
+          if ($LASTEXITCODE -ne 0) {
+              throw "Axi version check failed."
+          }
+
+      - name: Build all Axi projects
+        shell: pwsh
+        run: .\build-tests.ps1
