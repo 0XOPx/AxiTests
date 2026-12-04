@@ -1,0 +1,9 @@
+[package]
+name = "HelloWorld"
+version = "1.0.0"
+entry = "src/main.axi"
+
+[build]
+output = "build"
+cpp_standard = "c++20"
+compiler = "msvc"
