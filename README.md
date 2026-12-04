@@ -2,20 +2,18 @@
 
 A collection of complete Axi projects for testing the Axi CLI, interpreter, imports, and native build pipeline.
 
-## Build every project
+## Automated builds
 
-Run this from the repository root in PowerShell:
+GitHub Actions automatically downloads and installs the latest Axi Windows x64 release, then builds every project containing an `axi.toml` on pushes, pull requests, and manual workflow runs.
 
-```powershell
-.\build_tests.ps1
-```
+The workflow is located at `.github/workflows/build-tests.yml`.
 
-The script downloads the latest Axi Windows x64 ZIP from the Axi GitHub releases when needed, extracts it into `.axi-test-tools\Axi-Windows-x64`, checks `Axi-Windows-x64.exe`, and builds every directory containing an `axi.toml` using the included `axi.bat`.
+## Build locally
 
-The downloaded release is cached locally. To download and extract it again:
+Install Axi and make sure `axi.bat` is available on your PATH. Then run this from the repository root in PowerShell:
 
 ```powershell
-.\build_tests.ps1 -ForceDownload
+.\build-tests.ps1
 ```
 
 Native builds require Windows and Microsoft C++ Build Tools with `cl.exe` available.
@@ -49,7 +47,7 @@ axi build src/main.axi
 | `05_Builtins` | Standard built-in functions |
 | `06_Arrays` | Array literals and array standard library |
 | `07_Strings` | String standard library |
-| `08_Imports` | Standard-library imports |
+| `08_StdlibMath` | Standard-library imports |
 | `09_MultiFile` | Relative source imports |
 | `10_Combined` | A small integrated application |
 
